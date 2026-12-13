@@ -1,0 +1,7 @@
+Wilga Reader is an integration prototype for lion-ai/wilga.
+
+The Wilga code, models and language front-end are provided by the upstream project under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). See https://huggingface.co/lion-ai/wilga and https://creativecommons.org/licenses/by-nc/4.0/.
+
+ONNX Runtime Web is distributed under its upstream license. See https://github.com/microsoft/onnxruntime/blob/main/LICENSE.
+
+This repository's integration code is provided without warranty. Do not assume the integration code's license overrides the licenses of bundled or downloaded dependencies and model assets.

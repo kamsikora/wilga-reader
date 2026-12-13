@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wilga Reader</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div><h1>Wilga Reader</h1><p>Polski lektor na Twoim urządzeniu</p></div>
+    </header>
+
+    <section id="packCard" class="pack-card" aria-label="Polskie głosy do odsłuchu offline">
+      <div class="pack-status-row">
+        <span id="packStatusDot" class="status-dot" aria-hidden="true" hidden></span>
+        <p id="packStatus" role="status">Sprawdzanie polskich głosów…</p>
+      </div>
+      <p id="packError" class="pack-error" role="alert"></p>
+      <label id="packProgressLabel" class="pack-progress-label" for="packProgress" hidden>Sprawdzanie polskich głosów</label>
+      <progress id="packProgress" max="100" hidden></progress>
+      <button id="preparePack" class="button button-primary" type="button" hidden>Pobierz polskie głosy · 24 MB</button>
+    </section>
+
+    <section class="source-actions">
+      <button id="readPage" class="button button-secondary" type="button">Wczytaj stronę</button>
+      <button id="pasteSelection" class="button button-secondary" type="button">Wczytaj zaznaczenie</button>
+    </section>
+
+    <label class="field-label" for="textInput">Tekst do przeczytania</label>
+    <textarea id="textInput" rows="9" autocomplete="off" aria-describedby="sourceStatus sourceError" placeholder="Zaznacz tekst na stronie i wybierz opcję z menu kontekstowego albo wklej go tutaj."></textarea>
+    <div class="text-meta"><span id="charCount">0 znaków</span><span id="wordCount">0 słów</span></div>
+
+    <section class="settings">
+      <div class="setting">
+        <label class="field-label" for="voice">Głos</label>
+        <select id="voice">
+          <option value="dorota">Dorota</option>
+          <option value="marta">Marta</option>
+          <option value="zosia">Zosia</option>
+          <option value="nela">Nela</option>
+          <option value="tomasz">Tomasz</option>
+          <option value="kuba">Kuba</option>
+          <option value="jerzy">Jerzy</option>
+        </select>
+      </div>
+      <div class="setting">
+        <label class="field-label" for="speed">Prędkość: <strong id="speedValue" aria-hidden="true">1,00×</strong></label>
+        <input id="speed" type="range" min="0.75" max="1.35" step="0.05" value="1" />
+      </div>
+    </section>
+
+    <section class="playback">
+      <p id="sourceStatus" class="source-message" role="status"></p>
+      <p id="sourceError" class="source-message" role="alert"></p>
+      <div class="status-row"><span id="statusDot" class="status-dot" aria-hidden="true"></span><span id="status" role="status">Sprawdzanie głosów…</span></div>
+      <progress id="progress" max="100" value="0" aria-label="Postęp odsłuchu"></progress>
+      <p id="playbackSentence" hidden></p>
+      <div id="playbackActions" class="playback-actions">
+        <button id="pause" class="button button-secondary" type="button" disabled>Pauza</button>
+        <button id="play" class="button button-primary button-grow" type="button" disabled>Czytaj</button>
+        <button id="stop" class="button button-secondary" type="button" disabled>Stop</button>
+      </div>
+    </section>
+
+    <p class="close-note">Zamknięcie panelu zakończy odsłuch i usunie tekst.</p>
+    <footer>
+      <span>Model i synteza działają na tym urządzeniu.</span>
+      <span id="packFooter">Jedno pobranie udostępnia siedem polskich głosów.</span>
+    </footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

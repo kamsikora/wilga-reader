@@ -1,0 +1,58 @@
+# Wilga Reader - rozszerzenie Chrome / Edge
+
+Lokalny czytnik tekstu na głos wykorzystujący model Wilga. Obsługuje zaznaczony fragment i tekst głównej części strony. Synteza odbywa się w przeglądarce, na urządzeniu użytkownika.
+
+## Funkcje MVP
+
+- Menu kontekstowe: „Czytaj zaznaczony tekst przez Wilgę”.
+- Panel boczny z polem tekstowym, wyborem 7 polskich głosów i regulacją prędkości.
+- Odczyt treści strony z elementu `article`, `main` lub `[role=main]`, z awaryjnym użyciem `document.body.innerText`.
+- Kolejkowanie audio zdanie po zdaniu, pauza, wznowienie i zatrzymanie.
+- Cache Storage dla plików modelu i front-endu językowego pobieranych przez Wilga.js.
+- Brak backendu i brak wysyłania tekstu strony do serwera syntezy.
+
+## Wymagania
+
+- Node.js 20 lub nowszy.
+- Chrome lub Edge w wersji obsługującej Manifest V3 i Side Panel.
+- Połączenie internetowe przy pierwszym uruchomieniu, aby pobrać model i moduł językowy Wilga z Hugging Face.
+
+## Budowanie
+
+```bash
+npm install
+npm run build
+```
+
+Skrypt `prepare:wilga` pobiera oficjalny `web/wilga.js` z repozytorium modelu i przygotowuje go do użycia z lokalnie bundlowanym `onnxruntime-web`. Kopiuje też pliki WASM ONNX Runtime do `public/vendor/ort/`. Kod JavaScript i runtime ONNX są dołączane do rozszerzenia; model ONNX i moduł WebAssembly front-endu językowego są pobierane z Hugging Face i buforowane przez Wilga.js.
+
+## Instalacja w Chrome / Edge
+
+1. Zbuduj projekt poleceniem `npm run build`.
+2. Otwórz `chrome://extensions` lub `edge://extensions`.
+3. Włącz „Tryb dewelopera”.
+4. Wybierz „Załaduj rozpakowane” i wskaż katalog `dist`.
+5. Otwórz dowolną stronę, zaznacz tekst, kliknij prawym przyciskiem i wybierz „Czytaj zaznaczony tekst przez Wilgę”.
+6. Panel boczny pozwala zmienić głos i prędkość oraz odczytać całą stronę.
+
+## Prywatność i sieć
+
+Tekst jest przetwarzany lokalnie przez model. Rozszerzenie pobiera z `huggingface.co` pliki modelu, konfigurację i WebAssembly front-endu Wilga oraz zapisuje je w cache przeglądarki. ONNX Runtime jest bundlowany lokalnie w rozszerzeniu. Nie ma telemetrii ani własnego serwera. Strony `chrome://`, Chrome Web Store, część stron PDF i stron z restrykcyjnymi uprawnieniami mogą nie pozwalać na wstrzyknięcie skryptu odczytującego.
+
+## Licencja modelu
+
+`lion-ai/wilga` jest udostępniony na licencji CC BY-NC 4.0. Obejmuje ona kod, modele i front-end językowy wskazane przez autora. Ten prototyp jest przeznaczony do użytku niekomercyjnego. Przed publikacją lub komercyjnym wykorzystaniem trzeba sprawdzić warunki licencji i uzyskać odpowiednie uprawnienia. Zachowaj atrybucję i pliki licencyjne źródłowego projektu.
+
+## Ograniczenia obecnej wersji
+
+- Pierwsze uruchomienie wymaga pobrania około 24 MB modelu polskiego oraz plików pomocniczych.
+- „Czytaj tę stronę” korzysta z prostego heurystycznego wyboru treści, nie z pełnego parsera artykułów. Strony dynamiczne i aplikacje SPA mogą wymagać dopracowania.
+- Panel boczny jest rozwiązaniem dla Chromium (Chrome/Edge); Firefox wymaga osobnego wariantu UI.
+- Zatrzymanie przerywa pracę workera. Ponowne czytanie może ponownie inicjalizować model, choć pobrane pliki pozostają w cache.
+- To szkielet MVP. Przed publikacją należy wykonać testy na docelowych wersjach Chrome/Edge i różnych konfiguracjach systemu.
+
+## Źródła
+
+- Model i dokumentacja: https://huggingface.co/lion-ai/wilga
+- Kod webowy modelu pobierany podczas budowania: https://huggingface.co/lion-ai/wilga/resolve/main/web/wilga.js
+- ONNX Runtime Web: https://onnxruntime.ai/docs/get-started/with-javascript/web.html
