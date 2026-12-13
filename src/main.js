@@ -2,6 +2,9 @@ const $ = (id) => document.getElementById(id);
 const textInput = $('textInput');
 const clippedNotice = 'Wczytano część artykułu. Możesz wkleić całość.';
 const panelListeners = new AbortController();
+const extension = globalThis.chrome;
+const settingsStorage = extension?.storage?.local;
+const canReadActiveTab = Boolean(extension?.tabs?.query && extension?.scripting?.executeScript);
 let selectionPort;
 let worker;
 const queue = [];
@@ -238,7 +241,9 @@ function showPackState(state, { status = '', error = '', progressLabel = '', fra
   if (state === 'missing') prepare.textContent = 'Pobierz polskie głosy · 24 MB';
   if (state === 'error') prepare.textContent = 'Spróbuj ponownie';
   prepare.setAttribute('aria-disabled', String(preparing));
-  if (ready && document.activeElement === prepare) $('readPage').focus();
+  if (ready && document.activeElement === prepare) {
+    (canReadActiveTab ? $('readPage') : textInput).focus();
+  }
   prepare.hidden = state !== 'missing' && !retryable && !preparing;
 
   setStatus(state === 'missing' || state === 'error' ? 'Głosy do pobrania' : '');
@@ -427,10 +432,10 @@ listen('pasteSelection', 'click', async () => {
 });
 
 async function readActiveTab(func, revision) {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await extension.tabs.query({ active: true, currentWindow: true });
   if (closed || revision !== sourceRevision) return;
   if (tab?.id == null) throw new Error('Nie znaleziono aktywnej karty.');
-  const [frame] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func });
+  const [frame] = await extension.scripting.executeScript({ target: { tabId: tab.id }, func });
   return frame?.result;
 }
 
@@ -444,15 +449,15 @@ function showSelection(text) {
 }
 
 async function connectSelection() {
-  if (!chrome.runtime?.connect || !chrome.windows?.getCurrent) return;
+  if (!extension?.runtime?.connect || !extension?.windows?.getCurrent) return;
   try {
-    const { id: windowId } = await chrome.windows.getCurrent();
+    const { id: windowId } = await extension.windows.getCurrent();
     if (closed || !Number.isSafeInteger(windowId) || windowId < 0) return;
     const sessionId = crypto.randomUUID();
     const connect = () => {
       if (closed || selectionPort) return;
       try {
-        const port = chrome.runtime.connect({ name: 'wilga-selection' });
+        const port = extension.runtime.connect({ name: 'wilga-selection' });
         selectionPort = port;
         port.onDisconnect.addListener(() => {
           if (selectionPort === port) selectionPort = null;
@@ -479,8 +484,8 @@ async function connectSelection() {
     const reconnect = (message) => {
       if (message?.type === 'SELECTION_CONNECT' && message.windowId === windowId) connect();
     };
-    chrome.runtime.onMessage.addListener(reconnect);
-    panelListeners.signal.addEventListener('abort', () => chrome.runtime.onMessage.removeListener(reconnect));
+    extension.runtime.onMessage.addListener(reconnect);
+    panelListeners.signal.addEventListener('abort', () => extension.runtime.onMessage.removeListener(reconnect));
     connect();
   } catch {
     // Ręczne wczytanie i wklejenie tekstu nie wymagają połączenia z workerem rozszerzenia.
@@ -506,6 +511,10 @@ function extractReadableText() {
   return { title: document.title, text: text.slice(0, limit), clipped: text.length > limit };
 }
 updateCounts();
+if (!canReadActiveTab) {
+  $('readPage').disabled = $('pasteSelection').disabled = true;
+  textInput.placeholder = 'Wklej tutaj tekst do przeczytania.';
+}
 
 const settingsReady = restoreSettings();
 void connectSelection();
@@ -513,7 +522,8 @@ requestPack('CHECK_PACK');
 
 async function restoreSettings() {
   try {
-    const { wilgaSettings } = await chrome.storage.local.get('wilgaSettings');
+    if (!settingsStorage) return;
+    const { wilgaSettings } = await settingsStorage.get('wilgaSettings');
     if (closed) return;
     if (wilgaSettings?.voice && [...$('voice').options].some((option) => option.value === wilgaSettings.voice)) {
       $('voice').value = wilgaSettings.voice;
@@ -532,8 +542,8 @@ async function restoreSettings() {
 }
 
 function saveSettings() {
-  if (!settingsLoaded) return;
-  void chrome.storage.local.set({
+  if (!settingsLoaded || !settingsStorage) return;
+  void settingsStorage.set({
     wilgaSettings: { voice: $('voice').value, speed: Number($('speed').value) }
   }).catch((error) => {
     if (!closed) setStatus(`Nie można zapisać ustawień: ${error.message}`);
