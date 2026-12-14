@@ -8,7 +8,7 @@ const ortDist = join(root, 'node_modules', 'onnxruntime-web', 'dist');
 await mkdir(vendorDir, { recursive: true });
 await mkdir(join(root, 'public', 'vendor', 'ort'), { recursive: true });
 
-const sourceUrl = 'https://huggingface.co/lion-ai/wilga/resolve/main/web/wilga.js';
+const sourceUrl = 'https://huggingface.co/lion-ai/wilga/resolve/21dc156d4550354d88b2d47da02da6f18b86a87c/web/wilga.js';
 const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(30_000) });
 if (!response.ok) throw new Error(`Nie udało się pobrać Wilga.js: HTTP ${response.status}`);
 let source = (await response.text()).replaceAll('\r\n', '\n');

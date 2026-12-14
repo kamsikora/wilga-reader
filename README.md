@@ -24,7 +24,7 @@ npm install
 npm run build
 ```
 
-Skrypt `prepare:wilga` pobiera oficjalny `web/wilga.js` z repozytorium modelu i przygotowuje go do użycia z lokalnie bundlowanym `onnxruntime-web`. Kopiuje też pliki WASM ONNX Runtime do `public/vendor/ort/`. Kod JavaScript i runtime ONNX są dołączane do rozszerzenia; model ONNX i moduł WebAssembly front-endu językowego są pobierane z Hugging Face i buforowane przez Wilga.js.
+Skrypt `prepare:wilga` pobiera `web/wilga.js` z przypiętej rewizji `21dc156d4550354d88b2d47da02da6f18b86a87c` repozytorium modelu i przygotowuje go do użycia z lokalnie bundlowanym `onnxruntime-web`. Kopiuje też pliki WASM ONNX Runtime do `public/vendor/ort/`. Kod JavaScript i runtime ONNX są dołączane do rozszerzenia; model ONNX i moduł WebAssembly front-endu językowego są pobierane z Hugging Face i buforowane przez Wilga.js. Etap budowania wymaga dostępu do Hugging Face.
 
 ## Instalacja w Chrome / Edge
 
@@ -54,5 +54,5 @@ Tekst jest przetwarzany lokalnie przez model. Rozszerzenie pobiera z `huggingfac
 ## Źródła
 
 - Model i dokumentacja: https://huggingface.co/lion-ai/wilga
-- Kod webowy modelu pobierany podczas budowania: https://huggingface.co/lion-ai/wilga/resolve/main/web/wilga.js
+- Kod webowy modelu pobierany podczas budowania (przypięta rewizja `21dc156d4550354d88b2d47da02da6f18b86a87c`): https://huggingface.co/lion-ai/wilga/resolve/21dc156d4550354d88b2d47da02da6f18b86a87c/web/wilga.js
 - ONNX Runtime Web: https://onnxruntime.ai/docs/get-started/with-javascript/web.html
