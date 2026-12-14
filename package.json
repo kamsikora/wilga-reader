@@ -7,6 +7,7 @@
     "prepare:wilga": "node scripts/prepare-wilga.mjs",
     "build": "npm run prepare:wilga && vite build",
     "dev": "vite --host 127.0.0.1",
+    "test": "node --test",
     "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\""
   },
   "dependencies": {

@@ -2,10 +2,14 @@ import { deepEqual, equal, match } from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { samplesToWav } from '../src/wav.js';
 
 const backgroundCode = readFileSync(new URL('../public/background.js', import.meta.url), 'utf8');
 const panelURL = new URL('../src/main.js', import.meta.url).href;
-const panelCode = readFileSync(new URL(panelURL), 'utf8').replace('import.meta.url', JSON.stringify(panelURL));
+// VM wykonuje panel jako skrypt, więc koder trafia bezpośrednio do kontekstu.
+const panelCode = readFileSync(new URL(panelURL), 'utf8')
+  .replace("import { samplesToWav } from './wav.js';", '')
+  .replace('import.meta.url', JSON.stringify(panelURL));
 const flushEvents = () => new Promise((resolve) => setImmediate(resolve));
 
 function event() {
@@ -130,6 +134,7 @@ function createBrowser(t, reportsClose = true) {
       }
 
       runInNewContext(panelCode, {
+        samplesToWav,
         document: {
           getElementById(id) {
             if (!elements.has(id)) elements.set(id, {

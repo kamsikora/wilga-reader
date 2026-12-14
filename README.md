@@ -26,6 +26,18 @@ npm run build
 
 Skrypt `prepare:wilga` pobiera `web/wilga.js` z przypiętej rewizji `21dc156d4550354d88b2d47da02da6f18b86a87c` repozytorium modelu i przygotowuje go do użycia z lokalnie bundlowanym `onnxruntime-web`. Kopiuje też pliki WASM ONNX Runtime do `public/vendor/ort/`. Kod JavaScript i runtime ONNX są dołączane do rozszerzenia; model ONNX i moduł WebAssembly front-endu językowego są pobierane z Hugging Face i buforowane przez Wilga.js. Etap budowania wymaga dostępu do Hugging Face.
 
+## Testy jednostkowe
+
+W świeżej kopii repozytorium, używając Node.js 20 lub nowszego, przygotuj zależności i moduł Wilgi, a następnie uruchom testy:
+
+```bash
+npm ci
+npm run prepare:wilga
+npm test
+```
+
+Przygotowanie może pobrać przypięty kod Wilgi z Hugging Face. Po jego zakończeniu testy korzystają z lokalnych plików i nie wymagają sieci, przeglądarki ani modelu głosu.
+
 ## Instalacja w Chrome / Edge
 
 1. Zbuduj projekt poleceniem `npm run build`.
