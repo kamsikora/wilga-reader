@@ -1,9 +1,21 @@
-import { deepEqual, doesNotMatch, equal, match, notEqual, ok } from 'node:assert/strict';
+import {
+  deepEqual,
+  doesNotMatch,
+  equal,
+  match,
+  notEqual,
+  ok,
+} from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
-const markup = await readFile(new URL('../sidepanel.html', import.meta.url), 'utf8');
-const progressMarkup = markup.match(/<progress\b[^>]*\bid="progress"[^>]*>/u)?.[0];
+const markup = await readFile(
+  new URL('../sidepanel.html', import.meta.url),
+  'utf8',
+);
+const progressMarkup = markup.match(
+  /<progress\b[^>]*\bid="progress"[^>]*>/u,
+)?.[0];
 let opening = 0;
 
 async function openPanel(t, { ready = true, deferPlay = false } = {}) {
@@ -20,21 +32,37 @@ async function openPanel(t, { ready = true, deferPlay = false } = {}) {
     if (!elements.has(id)) {
       const callbacks = new Map();
       elements.set(id, {
-        value: '', textContent: '', style: {}, classList: { toggle() {} },
+        value: '',
+        textContent: '',
+        style: {},
+        classList: { toggle() {} },
         addEventListener(type, handler, { signal } = {}) {
           callbacks.set(type, handler);
-          signal?.addEventListener('abort', () => callbacks.delete(type), { once: true });
+          signal?.addEventListener('abort', () => callbacks.delete(type), {
+            once: true,
+          });
         },
-        setAttribute(name, value) { this[name] = value; },
-        removeAttribute(name) { delete this[name]; },
-        press(type = 'click') { return callbacks.get(type)?.({ target: this }); },
+        setAttribute(name, value) {
+          this[name] = value;
+        },
+        removeAttribute(name) {
+          delete this[name];
+        },
+        press(type = 'click') {
+          return callbacks.get(type)?.({ target: this });
+        },
       });
     }
     return elements.get(id);
   }
-  Object.assign(element('voice'), { value: 'dorota', options: [{ value: 'marta' }] });
+  Object.assign(element('voice'), {
+    value: 'dorota',
+    options: [{ value: 'marta' }],
+  });
   Object.assign(element('speed'), { value: '1', min: '0.75', max: '1.35' });
-  element('progress').value = Number(progressMarkup?.match(/\bvalue="([^"]*)"/u)?.[1]);
+  element('progress').value = Number(
+    progressMarkup?.match(/\bvalue="([^"]*)"/u)?.[1],
+  );
 
   class Media extends EventTarget {
     currentTime = 0;
@@ -49,12 +77,19 @@ async function openPanel(t, { ready = true, deferPlay = false } = {}) {
       this.plays++;
       this.ended = false;
       this.paused = false;
-      if (deferPlay) return new Promise((resolve, reject) => { this.rejectPlay = reject; });
+      if (deferPlay)
+        return new Promise((resolve, reject) => {
+          this.rejectPlay = reject;
+        });
       this.dispatchEvent(new Event('playing'));
       return Promise.resolve();
     }
-    pause() { this.paused = true; }
-    removeAttribute(name) { delete this[name]; }
+    pause() {
+      this.paused = true;
+    }
+    removeAttribute(name) {
+      delete this[name];
+    }
     load() {}
     advance(time) {
       this.currentTime = time;
@@ -77,25 +112,41 @@ async function openPanel(t, { ready = true, deferPlay = false } = {}) {
     revoked.push(url);
   });
   const bindings = {
-    document: { getElementById: (id) => id === 'audio' ? oldAudio : element(id) },
+    document: {
+      getElementById: (id) => (id === 'audio' ? oldAudio : element(id)),
+    },
     addEventListener: lifecycle.addEventListener.bind(lifecycle),
     removeEventListener: lifecycle.removeEventListener.bind(lifecycle),
-    chrome: { storage: {
-      local: { get: async () => ({ wilgaSettings: { voice: 'marta', speed: 1.15 } }) },
-      session: { get: async () => ({}) },
-      onChanged: {
-        addListener: (listener) => storageListeners.add(listener),
-        removeListener: (listener) => storageListeners.delete(listener),
+    chrome: {
+      storage: {
+        local: {
+          get: async () => ({ wilgaSettings: { voice: 'marta', speed: 1.15 } }),
+        },
+        session: { get: async () => ({}) },
+        onChanged: {
+          addListener: (listener) => storageListeners.add(listener),
+          removeListener: (listener) => storageListeners.delete(listener),
+        },
       },
-    } },
+    },
     Audio: Media,
     Worker: class {
       messages = [];
-      constructor() { workers.push(this); }
-      postMessage(message) { this.messages.push(message); }
-      get speech() { return this.messages.filter(({ type }) => type === 'SPEAK'); }
-      emit(type, payload) { this.onmessage?.({ data: { ...payload, type } }); }
-      terminate() { this.terminated = true; }
+      constructor() {
+        workers.push(this);
+      }
+      postMessage(message) {
+        this.messages.push(message);
+      }
+      get speech() {
+        return this.messages.filter(({ type }) => type === 'SPEAK');
+      }
+      emit(type, payload) {
+        this.onmessage?.({ data: { ...payload, type } });
+      }
+      terminate() {
+        this.terminated = true;
+      }
     },
   };
   const oldAudio = new Media();
@@ -103,7 +154,11 @@ async function openPanel(t, { ready = true, deferPlay = false } = {}) {
   const originals = new Map();
   for (const [key, value] of Object.entries(bindings)) {
     originals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
-    Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
+    Object.defineProperty(globalThis, key, {
+      configurable: true,
+      writable: true,
+      value,
+    });
   }
   function dispose() {
     if (!originals.size) return;
@@ -121,7 +176,13 @@ async function openPanel(t, { ready = true, deferPlay = false } = {}) {
   const firstWorker = workers[0];
   if (ready) firstWorker.emit('PACK_READY', firstWorker.messages[0]);
   return {
-    element, workers, media, revoked, liveUrls, storageListeners, dispose,
+    element,
+    workers,
+    media,
+    revoked,
+    liveUrls,
+    storageListeners,
+    dispose,
     status: () => element('status').textContent,
     progress: () => element('progress').value,
     sentence: () => element('playbackSentence').textContent,
@@ -135,10 +196,21 @@ async function openPanel(t, { ready = true, deferPlay = false } = {}) {
   };
 }
 
-function audio(worker, job, sentence, { index = 0, count = 1, offsetSamples = 0, sentenceSamples = 4 } = {}) {
+function audio(
+  worker,
+  job,
+  sentence,
+  { index = 0, count = 1, offsetSamples = 0, sentenceSamples = 4 } = {},
+) {
   worker.emit('AUDIO', {
-    jobId: job.jobId, index, count, sentence, offsetSamples, sentenceSamples,
-    sampleRate: 4, samples: new Float32Array(4).buffer,
+    jobId: job.jobId,
+    index,
+    count,
+    sentence,
+    offsetSamples,
+    sentenceSamples,
+    sampleRate: 4,
+    samples: new Float32Array(4).buffer,
   });
 }
 
@@ -170,7 +242,10 @@ test('odtwarza fragmenty po kolei i kończy po ostatnim słyszalnym fragmencie',
 test('pauza zachowuje zdanie, plik i pozycję wewnątrz jego kolejnego fragmentu', async (t) => {
   const panel = await openPanel(t);
   match(progressMarkup, /aria-label="Postęp odsłuchu"/u);
-  match(markup, /<button id="pause"[^>]*>[^<]*<\/button>\s*<button id="play"[^>]*>[^<]*<\/button>\s*<button id="stop"/u);
+  match(
+    markup,
+    /<button\s+id="pause"[^>]*>[^<]*<\/button>\s*<button\s+id="play"[^>]*>[^<]*<\/button>\s*<button\s+id="stop"/u,
+  );
   const job = await panel.read('Długie zdanie.');
   const [worker] = panel.workers;
   audio(worker, job, 'Długie zdanie.', { sentenceSamples: 8 });
@@ -178,7 +253,10 @@ test('pauza zachowuje zdanie, plik i pozycję wewnątrz jego kolejnego fragmentu
   equal(panel.progress(), 25);
   panel.media[0].finish();
   match(panel.status(), /Przygotowywanie/u);
-  audio(worker, job, 'Długie zdanie.', { offsetSamples: 4, sentenceSamples: 8 });
+  audio(worker, job, 'Długie zdanie.', {
+    offsetSamples: 4,
+    sentenceSamples: 8,
+  });
   const part = panel.media[1];
   part.advance(0.25);
   const url = part.src;
@@ -218,7 +296,13 @@ test('Stop odrzuca spóźnione zdarzenia workera, audio i odrzuconą obietnicę 
   audio(freshWorker, newJob, 'Nowy tekst.');
   equal(panel.media.length, 2);
   const currentStatus = panel.status();
-  lateWorker({ data: { type: 'AUDIO', jobId: oldJob.jobId, samples: new Float32Array(4).buffer } });
+  lateWorker({
+    data: {
+      type: 'AUDIO',
+      jobId: oldJob.jobId,
+      samples: new Float32Array(4).buffer,
+    },
+  });
   lateWorker({ data: { type: 'DONE', jobId: oldJob.jobId } });
   freshWorker.emit('ERROR', { jobId: oldJob.jobId, text: 'Spóźniony błąd' });
   oldPart.rejectPlay(new Error('Spóźniona obietnica'));
@@ -227,7 +311,10 @@ test('Stop odrzuca spóźnione zdarzenia workera, audio i odrzuconą obietnicę 
   equal(panel.progress(), 0);
   equal(panel.status(), currentStatus);
   equal(panel.media.length, 2);
-  deepEqual(freshWorker.speech.map(({ text }) => text), ['Nowy tekst.']);
+  deepEqual(
+    freshWorker.speech.map(({ text }) => text),
+    ['Nowy tekst.'],
+  );
 });
 
 test('zamknięcie podczas przygotowania, odtwarzania lub pauzy usuwa sesję i przywraca gotowość oraz ustawienia', async (t) => {
@@ -257,9 +344,11 @@ test('zamknięcie podczas przygotowania, odtwarzania lub pauzy usuwa sesję i pr
     equal(panel.element('textInput').value, '', phase);
     equal(panel.element('play').disabled, true, phase);
     if (playing) equal(panel.media[0].paused, true, phase);
-    lateWorker({ data: job
-      ? { type: 'DONE', jobId: job.jobId }
-      : { type: 'PACK_READY', requestId: worker.messages.at(-1).requestId } });
+    lateWorker({
+      data: job
+        ? { type: 'DONE', jobId: job.jobId }
+        : { type: 'PACK_READY', requestId: worker.messages.at(-1).requestId },
+    });
     if (playing) panel.media[0].finish();
     equal(panel.element('textInput').value, '', phase);
     equal(panel.element('play').disabled, true, phase);
@@ -286,7 +375,11 @@ test('manualna kolejka zachowuje kolejność i kończy po końcu ostatniego teks
   await panel.read('Potem.');
   await panel.read('Na końcu.');
   equal(panel.element('play').textContent, 'Dodaj do kolejki');
-  for (const [index, sentence] of ['Najpierw.', 'Potem.', 'Na końcu.'].entries()) {
+  for (const [index, sentence] of [
+    'Najpierw.',
+    'Potem.',
+    'Na końcu.',
+  ].entries()) {
     const queued = worker.speech[index];
     equal(queued.text, sentence);
     if (index) notEqual(queued.jobId, first.jobId);
@@ -296,13 +389,21 @@ test('manualna kolejka zachowuje kolejność i kończy po końcu ostatniego teks
     doesNotMatch(panel.status(), /Zakończono/u);
     panel.media[index].finish();
   }
-  deepEqual(worker.speech.map(({ text }) => text), ['Najpierw.', 'Potem.', 'Na końcu.']);
+  deepEqual(
+    worker.speech.map(({ text }) => text),
+    ['Najpierw.', 'Potem.', 'Na końcu.'],
+  );
   equal(panel.status(), 'Zakończono');
 });
 
 for (const [packState, fields, action, message] of [
   ['missing', {}, 'Pobierz polskie głosy · 24 MB', ''],
-  ['error', { code: 'invalid', retryable: true }, 'Spróbuj ponownie', 'Nie udało się sprawdzić plików polskich głosów. Ponów pobieranie.'],
+  [
+    'error',
+    { code: 'invalid', retryable: true },
+    'Spróbuj ponownie',
+    'Nie udało się sprawdzić plików polskich głosów. Ponów pobieranie.',
+  ],
 ]) {
   test(`utrata pakietu po zatrzymaniu pokazuje akcję „${action}” i zachowuje tekst`, async (t) => {
     const panel = await openPanel(t);
@@ -345,8 +446,14 @@ test('błąd syntezy zwalnia dźwięk bieżącego tekstu i czyta pozostałe teks
   await panel.read('Następny tekst.');
   await panel.read('Ostatni tekst.');
 
-  worker.emit('ERROR', { jobId: failed.jobId, text: 'Nie udało się wygenerować mowy.' });
-  match(panel.status(), /Błąd generowania mowy: Nie udało się wygenerować mowy\./u);
+  worker.emit('ERROR', {
+    jobId: failed.jobId,
+    text: 'Nie udało się wygenerować mowy.',
+  });
+  match(
+    panel.status(),
+    /Błąd generowania mowy: Nie udało się wygenerować mowy\./u,
+  );
   equal(panel.element('packStatus').textContent, 'Gotowe offline');
   equal(failedPart.paused, true);
   deepEqual(panel.revoked, [failedUrl]);
@@ -369,5 +476,8 @@ test('błąd syntezy zwalnia dźwięk bieżącego tekstu i czyta pozostałe teks
   panel.media[2].finish();
   equal(panel.status(), 'Zakończono');
   equal(panel.liveUrls.size, 0);
-  deepEqual(worker.speech.map(({ text }) => text), ['Tekst z błędem syntezy.', 'Następny tekst.', 'Ostatni tekst.']);
+  deepEqual(
+    worker.speech.map(({ text }) => text),
+    ['Tekst z błędem syntezy.', 'Następny tekst.', 'Ostatni tekst.'],
+  );
 });

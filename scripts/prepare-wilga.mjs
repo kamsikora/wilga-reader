@@ -1,4 +1,10 @@
-import { mkdir, readFile, writeFile, readdir, copyFile } from 'node:fs/promises';
+import {
+  mkdir,
+  readFile,
+  writeFile,
+  readdir,
+  copyFile,
+} from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,15 +14,21 @@ const ortDist = join(root, 'node_modules', 'onnxruntime-web', 'dist');
 await mkdir(vendorDir, { recursive: true });
 await mkdir(join(root, 'public', 'vendor', 'ort'), { recursive: true });
 
-const sourceUrl = 'https://huggingface.co/lion-ai/wilga/resolve/21dc156d4550354d88b2d47da02da6f18b86a87c/web/wilga.js';
-const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(30_000) });
-if (!response.ok) throw new Error(`Nie udało się pobrać Wilga.js: HTTP ${response.status}`);
+const sourceUrl =
+  'https://huggingface.co/lion-ai/wilga/resolve/21dc156d4550354d88b2d47da02da6f18b86a87c/web/wilga.js';
+const response = await fetch(sourceUrl, {
+  signal: AbortSignal.timeout(30_000),
+});
+if (!response.ok)
+  throw new Error(`Nie udało się pobrać Wilga.js: HTTP ${response.status}`);
 let source = (await response.text()).replaceAll('\r\n', '\n');
 
 function uniqueIndex(needle) {
   const index = source.indexOf(needle);
   if (index < 0 || source.indexOf(needle, index + needle.length) !== -1) {
-    throw new Error(`Nie rozpoznano aktualnej wersji web/wilga.js przy znaczniku: ${needle}`);
+    throw new Error(
+      `Nie rozpoznano aktualnej wersji web/wilga.js przy znaczniku: ${needle}`,
+    );
   }
   return index;
 }
@@ -29,19 +41,34 @@ function replaceOnce(needle, replacement) {
 function replaceBlock(start, end, replacement) {
   const first = uniqueIndex(start);
   const last = uniqueIndex(end);
-  if (last <= first) throw new Error(`Nieprawidłowa kolejność znaczników web/wilga.js: ${start}`);
+  if (last <= first)
+    throw new Error(
+      `Nieprawidłowa kolejność znaczników web/wilga.js: ${start}`,
+    );
   source = source.slice(0, first) + replacement + '\n\n' + source.slice(last);
 }
 
-replaceOnce('export const REPO = "lion-ai/wilga";', 'import * as bundledOrt from "onnxruntime-web";\n\nexport const REPO = "lion-ai/wilga";');
+replaceOnce(
+  'export const REPO = "lion-ai/wilga";',
+  'import * as bundledOrt from "onnxruntime-web";\n\nexport const REPO = "lion-ai/wilga";',
+);
 source = source
-  .replace('await loadWilga("pl");                          // downloads the model (24 MB) and front end once', 'await loadWilga("pl", { prepare: true });     // przygotowuje pakiet głosów do pracy offline')
-  .replace('// Files are fetched from the Hugging Face repository (or `base`) and kept in the browser\'s cache storage.', '// Rozszerzenie zapisuje cały pakiet polskich głosów w lokalnej pamięci przeglądarki.')
+  .replace(
+    'await loadWilga("pl");                          // downloads the model (24 MB) and front end once',
+    'await loadWilga("pl", { prepare: true });     // przygotowuje pakiet głosów do pracy offline',
+  )
+  .replace(
+    "// Files are fetched from the Hugging Face repository (or `base`) and kept in the browser's cache storage.",
+    '// Rozszerzenie zapisuje cały pakiet polskich głosów w lokalnej pamięci przeglądarki.',
+  )
   .replace(
     '// sentenceGap (seconds of silence between sentences), onSentence(audio, index, count) as each sentence is ready.',
     '// sentenceGap to odstęp między zdaniami w sekundach. W trybie stream wywołanie onSentence(audio, index, count, position) przekazuje fragment zdania bez składania całego nagrania.',
   )
-  .replace(/^\/\/ Load one language: loadWilga\([^\n]*\n(?:\/\/[^\n]*\n)*(?=\n*export async function loadWilga\()/m, '');
+  .replace(
+    /^\/\/ Load one language: loadWilga\([^\n]*\n(?:\/\/[^\n]*\n)*(?=\n*export async function loadWilga\()/m,
+    '',
+  );
 replaceOnce(
   'sentenceGap = 0, onSentence } = {}) {',
   'sentenceGap = 0, onSentence, stream = false } = {}) {',
@@ -73,14 +100,21 @@ replaceOnce(
   '    if (!waves.length) throw new Error("nothing in the text could be read");',
   '    if (stream && spoken) return;\n    if (!waves.length) throw new Error("nothing in the text could be read");',
 );
-replaceBlock('const ORT_CDN = ', 'const PEAK = ', `const PACK_CACHE = "wilga-pl-pack-v1";
+replaceBlock(
+  'const ORT_CDN = ',
+  'const PEAK = ',
+  `const PACK_CACHE = "wilga-pl-pack-v1";
 const ASSET_URLS = {
   config: DEFAULT_BASE + "pl/config.json",
   frontend: DEFAULT_BASE + "web/wilga_pl.wasm",
   model: DEFAULT_BASE + "pl/model.onnx",
 };
-const POLISH_VOICES = ["dorota", "marta", "zosia", "nela", "tomasz", "kuba", "jerzy"];`);
-replaceBlock('let ortModule = null;', 'class TextFrontend {', `function onnxRuntime() {
+const POLISH_VOICES = ["dorota", "marta", "zosia", "nela", "tomasz", "kuba", "jerzy"];`,
+);
+replaceBlock(
+  'let ortModule = null;',
+  'class TextFrontend {',
+  `function onnxRuntime() {
   const ort = globalThis.ort ?? bundledOrt;
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = new URL("../vendor/ort/", self.location.href).href;
@@ -126,8 +160,12 @@ async function downloadPack(onProgress) {
     onProgress?.(stage, 1);
   }
   return pack;
-}`);
-replaceBlock('export async function loadWilga(', 'export function toWav(', `function validateConfig(config) {
+}`,
+);
+replaceBlock(
+  'export async function loadWilga(',
+  'export function toWav(',
+  `function validateConfig(config) {
   if (!Array.isArray(config?.voices) || config.voices.length !== POLISH_VOICES.length ||
       !POLISH_VOICES.every((voice) => config.voices.includes(voice)) || !config.voices.includes(config.default_voice) ||
       config.sample_rate !== 24000 || !Number.isSafeInteger(config.max_tokens) || config.max_tokens <= 12 ||
@@ -262,24 +300,38 @@ export async function loadWilga(language = "pl", { prepare = false, onProgress, 
     }
     return tts;
   });
-}`);
+}`,
+);
 
-if (source.includes('ORT_CDN') || source.includes('chrome.runtime') || source.match(/\bfetch\s*\(/g)?.length !== 1) {
-  throw new Error('Nie można bezpiecznie przygotować modułu Wilgi. Sprawdź źródło przed aktualizacją.');
+if (
+  source.includes('ORT_CDN') ||
+  source.includes('chrome.runtime') ||
+  source.match(/\bfetch\s*\(/g)?.length !== 1
+) {
+  throw new Error(
+    'Nie można bezpiecznie przygotować modułu Wilgi. Sprawdź źródło przed aktualizacją.',
+  );
 }
 
 const files = await readdir(ortDist);
-const runtimeFiles = files.filter(name => /\.wasm$|\.mjs$/.test(name));
-const requiredFiles = ['ort-wasm-simd-threaded', 'ort-wasm-simd-threaded.jsep'].flatMap(name => [`${name}.wasm`, `${name}.mjs`]);
-if (!requiredFiles.every(name => runtimeFiles.includes(name))) throw new Error('Brakuje plików pakietu ONNX Runtime.');
+const runtimeFiles = files.filter((name) => /\.wasm$|\.mjs$/.test(name));
+const requiredFiles = [
+  'ort-wasm-simd-threaded',
+  'ort-wasm-simd-threaded.jsep',
+].flatMap((name) => [`${name}.wasm`, `${name}.mjs`]);
+if (!requiredFiles.every((name) => runtimeFiles.includes(name)))
+  throw new Error('Brakuje plików pakietu ONNX Runtime.');
 for (const name of runtimeFiles) {
   const from = join(ortDist, name);
   const to = join(root, 'public', 'vendor', 'ort', name);
-  const existing = await readFile(to).catch(error => {
+  const existing = await readFile(to).catch((error) => {
     if (error.code !== 'ENOENT') throw error;
     return null;
   });
-  if (!existing || !(await readFile(from)).equals(existing)) await copyFile(from, to);
+  if (!existing || !(await readFile(from)).equals(existing))
+    await copyFile(from, to);
 }
 await writeFile(join(vendorDir, 'wilga.js'), source, 'utf8');
-console.log(`Wilga.js przygotowany. Zweryfikowano ${runtimeFiles.length} plików ONNX Runtime.`);
+console.log(
+  `Wilga.js przygotowany. Zweryfikowano ${runtimeFiles.length} plików ONNX Runtime.`,
+);

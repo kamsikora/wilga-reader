@@ -13,7 +13,7 @@ Lokalny czytnik tekstu na głos wykorzystujący model Wilga. Obsługuje zaznaczo
 
 ## Wymagania
 
-- Node.js 20 lub nowszy.
+- Node.js 20.19 lub nowszy w linii 20, Node.js 22.13 lub nowszy w linii 22 albo Node.js 24 lub nowszy.
 - Chrome lub Edge w wersji obsługującej Manifest V3 i Side Panel.
 - Połączenie internetowe przy pierwszym uruchomieniu, aby pobrać model i moduł językowy Wilga z Hugging Face.
 
@@ -26,9 +26,17 @@ npm run build
 
 Skrypt `prepare:wilga` pobiera `web/wilga.js` z przypiętej rewizji `21dc156d4550354d88b2d47da02da6f18b86a87c` repozytorium modelu i przygotowuje go do użycia z lokalnie bundlowanym `onnxruntime-web`. Kopiuje też pliki WASM ONNX Runtime do `public/vendor/ort/`. Kod JavaScript i runtime ONNX są dołączane do rozszerzenia; model ONNX i moduł WebAssembly front-endu językowego są pobierane z Hugging Face i buforowane przez Wilga.js. Etap budowania wymaga dostępu do Hugging Face.
 
+## Lint i formatowanie
+
+- `npm run lint` sprawdza utrzymywane moduły JavaScript (`.js` i `.mjs`), w tym testy i konfigurację, bez zapisu plików.
+- `npm run format:check` sprawdza format tych modułów oraz `sidepanel.html`, `src/style.css` i `public/manifest.json` bez zapisu plików.
+- `npm run format` zapisuje poprawiony format w tym samym zakresie.
+
+Polecenia pomijają `src/vendor/`, `public/vendor/`, `dist/`, `node_modules/`, `.maister/` i `package-lock.json`.
+
 ## Testy jednostkowe
 
-W świeżej kopii repozytorium, używając Node.js 20 lub nowszego, przygotuj zależności i moduł Wilgi, a następnie uruchom testy:
+W świeżej kopii repozytorium przygotuj zależności i moduł Wilgi, a następnie uruchom testy:
 
 ```bash
 npm ci

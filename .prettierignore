@@ -1,0 +1,6 @@
+/src/vendor/
+/public/vendor/
+/dist/
+/node_modules/
+/.maister/
+/package-lock.json

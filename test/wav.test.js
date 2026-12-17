@@ -38,7 +38,10 @@ async function assertWavHeader(wav, expectedDataSize) {
   strictEqual(view.getUint32(40, true), expectedDataSize);
 }
 
-for (const [name, encode] of [['samplesToWav', samplesToWav], ['toWav', toWav]]) {
+for (const [name, encode] of [
+  ['samplesToWav', samplesToWav],
+  ['toWav', toWav],
+]) {
   test(`${name} zapisuje nagłówek WAV PCM16 mono z podaną częstotliwością`, async () => {
     await assertWavHeader(encode(samples, sampleRate), samples.length * 2);
   });

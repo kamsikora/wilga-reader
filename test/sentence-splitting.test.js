@@ -3,14 +3,15 @@ import { test } from 'node:test';
 import { finished, sentences } from '../src/vendor/wilga.js';
 
 test('dzieli polski tekst po kropce, pytajniku, wykrzykniku i wielokropku', () => {
-  const text = 'To jest pierwsze zdanie. Czy to działa? Tak! Oto koniec... Jeszcze jedno.';
+  const text =
+    'To jest pierwsze zdanie. Czy to działa? Tak! Oto koniec... Jeszcze jedno.';
 
   deepEqual(sentences(finished(text), 'pl'), [
     'To jest pierwsze zdanie.',
     'Czy to działa?',
     'Tak!',
     'Oto koniec...',
-    'Jeszcze jedno.'
+    'Jeszcze jedno.',
   ]);
 });
 
@@ -19,7 +20,7 @@ test('zachowuje skróty i inicjał przed wielką literą', () => {
 
   deepEqual(sentences(finished(text), 'pl'), [
     'Spotkałem dr. Jana na ul. Długiej.',
-    'A. Kowalski wrócił.'
+    'A. Kowalski wrócił.',
   ]);
 });
 
@@ -28,7 +29,7 @@ test('normalizuje nadmiarowe odstępy i domyka zdanie bez znaku', () => {
 
   deepEqual(sentences(finished(text), 'pl'), [
     'Pierwsze zdanie.',
-    'Drugie zdanie bez znaku.'
+    'Drugie zdanie bez znaku.',
   ]);
 });
 

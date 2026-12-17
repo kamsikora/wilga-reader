@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { samplesToWav } from '../src/wav.js';
 
-const backgroundCode = readFileSync(new URL('../public/background.js', import.meta.url), 'utf8');
+const backgroundCode = readFileSync(
+  new URL('../public/background.js', import.meta.url),
+  'utf8',
+);
 const panelURL = new URL('../src/main.js', import.meta.url).href;
 // VM wykonuje panel jako skrypt, więc koder trafia bezpośrednio do kontekstu.
 const panelCode = readFileSync(new URL(panelURL), 'utf8')
@@ -15,9 +18,15 @@ const flushEvents = () => new Promise((resolve) => setImmediate(resolve));
 function event() {
   const listeners = new Set();
   return {
-    addListener(listener) { listeners.add(listener); },
-    removeListener(listener) { listeners.delete(listener); },
-    emit(...args) { for (const listener of listeners) listener(...args); },
+    addListener(listener) {
+      listeners.add(listener);
+    },
+    removeListener(listener) {
+      listeners.delete(listener);
+    },
+    emit(...args) {
+      for (const listener of listeners) listener(...args);
+    },
   };
 }
 
@@ -61,8 +70,12 @@ function createBrowser(t, reportsClose = true) {
         stored = value.pendingText;
         sessionChanged.emit({ pendingText: { newValue: stored } }, 'session');
       },
-      async get() { return { pendingText: stored }; },
-      async remove() { stored = undefined; },
+      async get() {
+        return { pendingText: stored };
+      },
+      async remove() {
+        stored = undefined;
+      },
     },
     onChanged: sessionChanged,
   };
@@ -72,16 +85,25 @@ function createBrowser(t, reportsClose = true) {
     id: 'wilga',
     onInstalled: event(),
     onConnect: connected,
-    async sendMessage(message) { for (const panel of panels) panel.messages.emit(message); },
+    async sendMessage(message) {
+      for (const panel of panels) panel.messages.emit(message);
+    },
   };
   t.mock.method(console, 'error', () => {});
 
   runInNewContext(backgroundCode, {
     chrome: {
-      contextMenus: { onClicked: clicked, create: (item) => menuItems.push(item) },
-      runtime, sidePanel, storage,
+      contextMenus: {
+        onClicked: clicked,
+        create: (item) => menuItems.push(item),
+      },
+      runtime,
+      sidePanel,
+      storage,
     },
-    console, setTimeout, clearTimeout,
+    console,
+    setTimeout,
+    clearTimeout,
     crypto: { randomUUID: () => `id-${++nextId}` },
     performance: { timeOrigin: 0, now: () => now },
     Date: { now: () => now },
@@ -91,14 +113,30 @@ function createBrowser(t, reportsClose = true) {
   return {
     menuItems,
     sessionWrites,
-    navigate() { return ++now; },
+    navigate() {
+      return ++now;
+    },
     select(windowId, text) {
       const before = openings.length;
-      clicked.emit({ menuItemId: 'wilga-read-selection', selectionText: text }, { windowId });
-      equal(openings.length, before + 1, 'sidePanel.open must be invoked synchronously');
+      clicked.emit(
+        { menuItemId: 'wilga-read-selection', selectionText: text },
+        { windowId },
+      );
+      equal(
+        openings.length,
+        before + 1,
+        'sidePanel.open must be invoked synchronously',
+      );
       return openings.at(-1);
     },
-    openPanel(windowId, { ready = true, started = ++now, windowLookup = Promise.resolve({ id: windowId }) } = {}) {
+    openPanel(
+      windowId,
+      {
+        ready = true,
+        started = ++now,
+        windowLookup = Promise.resolve({ id: windowId }),
+      } = {},
+    ) {
       const messages = event();
       const sent = [];
       const elements = new Map();
@@ -112,13 +150,17 @@ function createBrowser(t, reportsClose = true) {
       function connect({ name }) {
         const panelPort = { name, onMessage: event(), onDisconnect: event() };
         const workerPort = {
-          name, onMessage: event(), onDisconnect: event(),
+          name,
+          onMessage: event(),
+          onDisconnect: event(),
           sender: { id: 'wilga', url: panelURL, frameId: 0 },
         };
         let live = true;
         function post(target, message) {
           if (!live) throw new Error('Port został rozłączony');
-          queueMicrotask(() => { if (live) target.onMessage.emit(message); });
+          queueMicrotask(() => {
+            if (live) target.onMessage.emit(message);
+          });
         }
         function disconnect(other) {
           if (!live) return;
@@ -137,25 +179,36 @@ function createBrowser(t, reportsClose = true) {
         samplesToWav,
         document: {
           getElementById(id) {
-            if (!elements.has(id)) elements.set(id, {
-              value: id === 'speed' ? '1' : id === 'voice' ? 'dorota' : '',
-              textContent: '',
-              classList: { toggle() {} },
-              addEventListener(type, listener) { this[type] = listener; },
-              setAttribute() {},
-              removeAttribute() {},
-            });
+            if (!elements.has(id))
+              elements.set(id, {
+                value: id === 'speed' ? '1' : id === 'voice' ? 'dorota' : '',
+                textContent: '',
+                classList: { toggle() {} },
+                addEventListener(type, listener) {
+                  this[type] = listener;
+                },
+                setAttribute() {},
+                removeAttribute() {},
+              });
             return elements.get(id);
           },
         },
         chrome: {
           runtime: { ...runtime, onMessage: messages, connect },
-          sidePanel, storage,
+          sidePanel,
+          storage,
           windows: { getCurrent: () => windowLookup },
           tabs: {
             async query(query) {
               tabQueries.push(structuredClone(query));
-              return [{ id: query.currentWindow || query.windowId === windowId ? windowId : 999 }];
+              return [
+                {
+                  id:
+                    query.currentWindow || query.windowId === windowId
+                      ? windowId
+                      : 999,
+                },
+              ];
             },
           },
           scripting: {
@@ -171,14 +224,25 @@ function createBrowser(t, reportsClose = true) {
         crypto: { randomUUID: () => `id-${++nextId}` },
         performance: { timeOrigin: started, now: () => now - started },
         Date: { now: () => now },
-        AbortController, URL, console,
-        addEventListener(type, fn) { if (type === 'pagehide') pageHidden.addListener(fn); },
+        AbortController,
+        URL,
+        console,
+        addEventListener(type, fn) {
+          if (type === 'pagehide') pageHidden.addListener(fn);
+        },
         Worker: class {
-          constructor() { worker = this; }
+          constructor() {
+            worker = this;
+          }
           postMessage(message) {
             sent.push(message);
             if (message.type === 'CHECK_PACK') {
-              this.onmessage({ data: { type: ready ? 'PACK_READY' : 'PACK_MISSING', requestId: message.requestId } });
+              this.onmessage({
+                data: {
+                  type: ready ? 'PACK_READY' : 'PACK_MISSING',
+                  requestId: message.requestId,
+                },
+              });
             }
           }
           terminate() {}
@@ -186,18 +250,30 @@ function createBrowser(t, reportsClose = true) {
       });
 
       return {
-        elements, tabQueries,
-        speech: () => sent.filter(({ type }) => type === 'SPEAK').map(({ text }) => text),
-        selectedText: (text) => { selectionText = text; },
+        elements,
+        tabQueries,
+        speech: () =>
+          sent.filter(({ type }) => type === 'SPEAK').map(({ text }) => text),
+        selectedText: (text) => {
+          selectionText = text;
+        },
         ready() {
           const request = sent.findLast(({ type }) => type === 'PREPARE_PACK');
-          worker.onmessage({ data: { type: 'PACK_READY', requestId: request.requestId } });
+          worker.onmessage({
+            data: { type: 'PACK_READY', requestId: request.requestId },
+          });
         },
-        close() { pageHidden.emit(); },
+        close() {
+          pageHidden.emit();
+        },
       };
     },
-    reportShown(windowId) { shown.emit({ windowId, path: '/sidepanel.html' }); },
-    reportClose(windowId) { closed.emit({ windowId, path: '/sidepanel.html' }); },
+    reportShown(windowId) {
+      shown.emit({ windowId, path: '/sidepanel.html' });
+    },
+    reportClose(windowId) {
+      closed.emit({ windowId, path: '/sidepanel.html' });
+    },
   };
 }
 
@@ -276,7 +352,9 @@ test('zamknięcie przed potwierdzeniem i spóźniona odmowa nie wznawiają stare
     const browser = createBrowser(t, reportsClose);
     const old = browser.select(40, 'Porzucony tekst');
     const windowLookup = deferred();
-    const closingPanel = browser.openPanel(40, { windowLookup: windowLookup.promise });
+    const closingPanel = browser.openPanel(40, {
+      windowLookup: windowLookup.promise,
+    });
     old.resolve();
     await flushEvents();
     closingPanel.close();

@@ -3,7 +3,10 @@ import { test } from 'node:test';
 
 test('ponowienie przygotowania zachowuje edytowalny tekst i odblokowuje odczyt dopiero po weryfikacji', async (t) => {
   const elements = new Map([
-    ['voice', { value: 'dorota', options: [{ value: 'dorota' }, { value: 'marta' }] }],
+    [
+      'voice',
+      { value: 'dorota', options: [{ value: 'dorota' }, { value: 'marta' }] },
+    ],
     ['speed', { value: '1', min: '0.75', max: '1.35' }],
   ]);
   const messages = [];
@@ -14,22 +17,34 @@ test('ponowienie przygotowania zachowuje edytowalny tekst i odblokowuje odczyt d
       const element = elements.get(id);
       element.classList ??= { toggle() {} };
       element.style ??= {};
-      element.addEventListener ??= (type, listener) => { element[type] = listener; };
-      element.setAttribute ??= (attribute, value) => { element[attribute] = value; };
-      element.removeAttribute ??= (attribute) => { delete element[attribute]; };
+      element.addEventListener ??= (type, listener) => {
+        element[type] = listener;
+      };
+      element.setAttribute ??= (attribute, value) => {
+        element[attribute] = value;
+      };
+      element.removeAttribute ??= (attribute) => {
+        delete element[attribute];
+      };
       return element;
     },
   };
   globalThis.chrome = {
     storage: {
-      local: { get: async () => ({ wilgaSettings: { voice: 'marta', speed: 1.15 } }) },
+      local: {
+        get: async () => ({ wilgaSettings: { voice: 'marta', speed: 1.15 } }),
+      },
       session: { get: async () => ({}) },
       onChanged: { addListener() {} },
     },
   };
   globalThis.Worker = class {
-    constructor() { worker = this; }
-    postMessage(data) { messages.push(data); }
+    constructor() {
+      worker = this;
+    }
+    postMessage(data) {
+      messages.push(data);
+    }
   };
   t.after(() => {
     delete globalThis.document;
@@ -44,10 +59,15 @@ test('ponowienie przygotowania zachowuje edytowalny tekst i odblokowuje odczyt d
   const progress = elements.get('packProgress');
   const progressLabel = elements.get('packProgressLabel');
   const respond = (request, type, fields = {}) => {
-    worker.onmessage({ data: { requestId: request.requestId, type, ...fields } });
+    worker.onmessage({
+      data: { requestId: request.requestId, type, ...fields },
+    });
   };
 
-  deepEqual(messages.map(({ type }) => type), ['CHECK_PACK']);
+  deepEqual(
+    messages.map(({ type }) => type),
+    ['CHECK_PACK'],
+  );
   equal(progress.hidden, false);
   equal(progressLabel.hidden, false);
   match(progressLabel.textContent, /Sprawdzanie/u);
@@ -117,5 +137,10 @@ test('ponowienie przygotowania zachowuje edytowalny tekst i odblokowuje odczyt d
   await play.click();
   const { jobId, ...speech } = messages[3];
   ok(Number.isSafeInteger(jobId) && jobId > 0);
-  deepEqual(speech, { type: 'SPEAK', text: 'Zmieniona notatka', voice: 'marta', speed: 1.15 });
+  deepEqual(speech, {
+    type: 'SPEAK',
+    text: 'Zmieniona notatka',
+    voice: 'marta',
+    speed: 1.15,
+  });
 });

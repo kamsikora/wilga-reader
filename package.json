@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "eslint \"**/*.{js,mjs}\"",
+    "format": "prettier --write \"**/*.{js,mjs}\" sidepanel.html src/style.css public/manifest.json",
+    "format:check": "prettier --check \"**/*.{js,mjs}\" sidepanel.html src/style.css public/manifest.json",
     "prepare:wilga": "node scripts/prepare-wilga.mjs",
     "build": "npm run prepare:wilga && vite build",
     "dev": "vite --host 127.0.0.1",
@@ -14,6 +17,9 @@
     "onnxruntime-web": "1.20.1"
   },
   "devDependencies": {
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3",
     "vite": "^6.0.0"
   }
 }
