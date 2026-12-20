@@ -27,6 +27,11 @@
   --track: #565269;
   --progress: #aaabff;
   --ready: #237b53;
+  --inactive: #73798b;
+  --player-inactive: #a7aec0;
+  --disabled-action: #655fb0;
+  --disabled-player-action: #a09ecb;
+  --disabled-player-text: #b6b4c9;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,6 +53,8 @@
     --error: #ffb6b3;
     --player: #302d49;
     --ready: #71d5a4;
+    --inactive: var(--player-inactive);
+    --disabled-action: var(--disabled-player-action);
   }
 }
 
@@ -180,8 +187,13 @@ h1 {
 }
 .button:disabled,
 .button[aria-disabled='true'] {
-  opacity: 0.52;
   cursor: default;
+}
+.pack-card .button[aria-disabled='true'] {
+  background: var(--disabled-action);
+}
+.source-actions .button:disabled {
+  color: var(--muted);
 }
 .button-primary {
   background: var(--accent);
@@ -263,6 +275,12 @@ input[type='range'] {
   background: var(--player-secondary);
   color: var(--player-text);
 }
+.playback .button-primary:disabled {
+  background: var(--disabled-player-action);
+}
+.playback .button-secondary:is(:disabled, [aria-disabled='true']) {
+  color: var(--disabled-player-text);
+}
 .source-message,
 .status-row {
   font-size: 0.875rem;
@@ -276,7 +294,10 @@ input[type='range'] {
   flex: 0 0 7px;
   height: 7px;
   border-radius: 50%;
-  background: #a7aec0;
+  background: var(--inactive);
+}
+.playback .status-dot {
+  background: var(--player-inactive);
 }
 .status-dot.active {
   background: var(--ready);

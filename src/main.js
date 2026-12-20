@@ -49,6 +49,11 @@ function updateControls() {
   const busy = currentJob !== null || speechJobs.length > 0;
   const paused = activePart?.paused === true;
   const pause = $('pause');
+  const stop = $('stop');
+  const returnFocus =
+    !closed &&
+    !busy &&
+    (document.activeElement === pause || document.activeElement === stop);
   const canPause = ready && activePart?.started === true;
   $('play').disabled = !ready || !textInput.value.trim();
   $('play').textContent =
@@ -63,7 +68,8 @@ function updateControls() {
   pause.setAttribute('aria-disabled', String(!canPause));
   pause.textContent = paused ? 'Wznów' : 'Pauza';
   $('playbackActions').classList.toggle('playback-paused', paused);
-  $('stop').disabled = !ready || !busy;
+  stop.disabled = !ready || !busy;
+  if (returnFocus) ($('play').disabled ? textInput : $('play')).focus();
 }
 
 function showPlaybackPosition(value, sentence = '') {
@@ -239,6 +245,7 @@ function ensureWorker() {
     }
     if (data.type === 'ERROR') {
       if (data.packState === 'missing' || data.packState === 'error') {
+        packState = data.packState;
         stopPlayback('');
         showPackUnavailable(data.packState, data);
       } else {
@@ -448,10 +455,13 @@ listen('textInput', 'input', () => {
   updateCounts();
   updateControls();
 });
-listen('speed', 'input', (event) => {
-  $('speedValue').textContent =
-    `${Number(event.target.value).toFixed(2).replace('.', ',')}×`;
-});
+function updateSpeed() {
+  const speed = $('speed');
+  const value = Number(speed.value).toFixed(2).replace('.', ',');
+  $('speedValue').textContent = `${value}×`;
+  speed.setAttribute('aria-valuetext', `${value} razy`);
+}
+listen('speed', 'input', updateSpeed);
 listen('speed', 'change', saveSettings);
 listen('voice', 'change', saveSettings);
 listen('play', 'click', () => {
@@ -677,6 +687,7 @@ if (!canReadActiveTab) {
   textInput.placeholder = 'Wklej tutaj tekst do przeczytania.';
 }
 
+updateSpeed();
 const settingsReady = restoreSettings();
 void connectSelection();
 requestPack('CHECK_PACK');
@@ -701,8 +712,7 @@ async function restoreSettings() {
         Math.min(max, Math.max(min, wilgaSettings.speed)),
       );
     }
-    $('speedValue').textContent =
-      `${Number($('speed').value).toFixed(2).replace('.', ',')}×`;
+    updateSpeed();
   } catch (error) {
     if (!closed) setStatus(`Nie można wczytać ustawień: ${error.message}`);
   } finally {
