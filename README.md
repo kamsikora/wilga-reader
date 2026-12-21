@@ -59,9 +59,15 @@ Przygotowanie może pobrać przypięty kod Wilgi z Hugging Face. Po jego zakońc
 
 Tekst jest przetwarzany lokalnie przez model. Rozszerzenie pobiera z `huggingface.co` pliki modelu, konfigurację i WebAssembly front-endu Wilga oraz zapisuje je w cache przeglądarki. ONNX Runtime jest bundlowany lokalnie w rozszerzeniu. Nie ma telemetrii ani własnego serwera. Strony `chrome://`, Chrome Web Store, część stron PDF i stron z restrykcyjnymi uprawnieniami mogą nie pozwalać na wstrzyknięcie skryptu odczytującego.
 
-## Licencja modelu
+## Licencje i dystrybucja
 
-`lion-ai/wilga` jest udostępniony na licencji CC BY-NC 4.0. Obejmuje ona kod, modele i front-end językowy wskazane przez autora. Ten prototyp jest przeznaczony do użytku niekomercyjnego. Przed publikacją lub komercyjnym wykorzystaniem trzeba sprawdzić warunki licencji i uzyskać odpowiednie uprawnienia. Zachowaj atrybucję i pliki licencyjne źródłowego projektu.
+Wilga Reader służy do niekomercyjnego odczytywania tekstu na głos. Licencja CC BY-NC 4.0 zezwala na korzystanie z objętych nią materiałów Wilgi wyłącznie w celach niekomercyjnych.
+
+Licencja MIT obejmuje wyłącznie własny kod integracji Kamila Sikory. Nie obejmuje cudzego wkładu, w tym materiałów Wilgi, adaptacji kodu web/wilga.js, zasobów głosu ani zależności. Pełny tekst MIT zawiera [LICENSE](LICENSE). Autorów projektu `lion-ai/wilga`, wprowadzone zmiany oraz odrębne warunki Wilgi i bibliotek opisuje [NOTICE](NOTICE).
+
+Po zbudowaniu rozszerzenia polecenie `npm run build` porównuje `dist/LICENSE`, `dist/NOTICE` i wymagane teksty w `dist/licenses/` z plikami źródłowymi bajt po bajcie. Zachowaj te dokumenty w każdej kopii wydania. Brak pliku, błąd odczytu lub różnica przerywa budowanie z kodem niezerowym i komunikatem wskazującym plik oraz przyczynę.
+
+Potwierdzenie zgodności dotyczy tylko kopii dokumentów. Przed publikacją sprawdź kompletność licencji, niekomercyjny cel dystrybucji, umowy obu sklepów i prawa do redystrybucji modułu `wilga_pl.wasm`. Do przygotowania pozostają lokalna kopia modułu, przypięcie wersji głosu oraz testy offline.
 
 ## Ograniczenia obecnej wersji
 

@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { licenseFiles, readLicense } from './scripts/license-files.mjs';
 import { resolve } from 'node:path';
 
 export default defineConfig({
@@ -10,11 +10,13 @@ export default defineConfig({
       name: 'wilga-notice',
       apply: 'build',
       generateBundle() {
-        this.emitFile({
-          type: 'asset',
-          fileName: 'NOTICE',
-          source: readFileSync(new URL('./NOTICE', import.meta.url)),
-        });
+        for (const fileName of licenseFiles) {
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source: readLicense(fileName),
+          });
+        }
       },
     },
   ],

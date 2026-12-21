@@ -1,3 +1,93 @@
+Wilga Reader — pochodzenie składników
+
+Wilga
+Autorzy Wilgi: lion-ai (oznaczenie projektu na https://huggingface.co/lion-ai/wilga).
+Karta i NOTICE tej rewizji nie podają osobnej listy autorów kodu.
+https://huggingface.co/lion-ai/wilga/tree/21dc156d4550354d88b2d47da02da6f18b86a87c
+Kod, modele i dane frontendu Wilgi są udostępniane na CC BY-NC 4.0
+do użytku niekomercyjnego. https://creativecommons.org/licenses/by-nc/4.0/
+Pełny tekst LICENSE zawiera licenses/cc.txt. Oryginał NOTICE wraz z opisem
+wcześniejszych zmian i danych treningowych zawiera licenses/wilga-notice.txt.
+
+Zmieniony plik web/wilga.js trafia przez scripts/prepare-wilga.mjs do
+src/vendor/wilga.js, a po kompilacji do assets/tts.worker-*.js.
+Wprowadzone zmiany to lokalny ORT, jeden wątek WASM,
+strumieniowanie zdań, walidacja pakietu i pamięć offline.
+
+Poza wydaniem czytnik pobiera z https://huggingface.co/lion-ai/wilga/resolve/main/
+pl/model.onnx (model), pl/config.json (konfiguracja) i web/wilga_pl.wasm
+(frontend wykonywany lokalnie). Ścieżki wynikają z kodu ładowania pakietu.
+Gałąź main jest zmienna. Powyższa rewizja JS nie ustala wersji głosu.
+Przed redystrybucją trzeba potwierdzić wersję, warunki i skład modułu WASM.
+
+• tiny-voca © 2026 Muhammed Nazeem, https://github.com/n4ze3m/tiny-voca
+  Apache 2.0 — licenses/apache.txt. Wilga zmieniła m.in. podział zdań
+  (kod JS), architekturę, trening i eksport ONNX. Nie używa wag tiny-voca.
+• CMUdict © 1993–2015 Carnegie Mellon University, BSD — licenses/CMUdict.txt.
+  Wilga używa słownika m.in. do zapisu wymowy angielskich słów w polszczyźnie.
+  Pełny słownik wskazano dla angielskiego WASM, którego czytnik nie pobiera.
+• PoliMorf 0.6.7 — M. Woliński, M. Miłkowski, M. Ogrodniczuk,
+  A. Przepiórkowski (2012). Polski frontend korzysta z pochodnych tabel
+  g2p_pl_boundaries.tsv i g2p_pl_foreign.tsv oraz filtrowania english_pl.tsv.
+  Słownik nie jest dołączony. Wilga podaje BSD-2-Clause, ale udostępnia
+  w katalogu licenses tylko notę CMUdict. Właścicielem praw do danych
+  fleksyjnych Polimorf w Morfeuszu 2 jest Instytut Podstaw Informatyki PAN
+  według https://morfeusz.sgjp.pl/doc/license/. Oryginalne warunki BSD
+  i angielski wzorzec SPDX zawiera licenses/PoliMorf.txt. Strona nie
+  wskazuje wersji 0.6.7, więc jej historyczna nota pozostaje niepotwierdzona.
+Zakres danych w pobranym polskim WASM wynika z opisu projektu i nie został
+niezależnie potwierdzony dla konkretnej kompilacji.
+
+ONNX Runtime Web i Common 1.20.1
+https://github.com/microsoft/onnxruntime/tree/v1.20.1
+Microsoft Corporation — MIT w licenses/ort.txt (LICENSE), zbiorcze noty
+ThirdPartyNotices.txt w licenses/ort-third-party.txt dotyczą całego projektu.
+Oba teksty odnoszą się do poniższych rodzin. Wersje npm onnxruntime-web
+i onnxruntime-common potwierdzają metadane pakietów. Kod Common jest
+wbudowany w warianty przeglądarkowe (ścieżki common w mapach źródeł).
+
+W vendor/ort/ porównano bajty z onnxruntime-web/dist. Wydanie zawiera
+16 MJS i dwa WASM. Wszystkie są dostarczane lokalnie, także nieużywane.
+• ort.mjs, ort.min.mjs, ort.bundle.min.mjs, ort.all.mjs, ort.all.min.mjs,
+  ort.all.bundle.min.mjs, ort.webgl.mjs i ort.webgl.min.mjs zawierają
+  obsługę WebGL i biblioteki JS wymienione poniżej.
+• ort.wasm.mjs, ort.wasm.min.mjs, ort.webgpu.mjs, ort.webgpu.min.mjs
+  i ort.webgpu.bundle.min.mjs to warianty WASM i WebGPU. Ich mapy min.mjs
+  nie wskazują zestawu bibliotek WebGL. ort.node.min.mjs to wariant Node.
+• ort-wasm-simd-threaded.mjs i ort-wasm-simd-threaded.wasm oraz
+  ort-wasm-simd-threaded.jsep.mjs i ort-wasm-simd-threaded.jsep.wasm
+  to pary modułów i binariów. Mapy bundle wskazują osadzony moduł MJS
+  zwykły w ort.bundle oraz JSEP w ort.all.bundle i ort.webgpu.bundle.
+  assets/ort-wasm-simd-threaded-*.wasm jest identyczną kopią bez JSEP
+  (SHA-256 207d02be4591c156b0a98f024f3d58005b5b04c92274d759fb390338c63559ea).
+• Vite przetwarza ort.bundle.min.mjs przy budowie assets/tts.worker-*.js
+  (import z Wilgi i komunikat kompilatora). Stosujemy ten sam zestaw not.
+  assets/sidepanel.js jest osobnym wejściem interfejsu bez importu ORT.
+
+Wersje według js/web/package-lock.json w tagu v1.20.1, obecność według
+map *.mjs.map pakietu Web. Teksty pochodzą z LICENSE odpowiednich wersji
+npm (FlatBuffers z LICENSE.txt), o ile poniżej nie wskazano inaczej.
+• flatbuffers 1.12.0 — licenses/flatbuffers.txt
+• long 5.2.3 — licenses/long.txt
+• protobufjs 7.2.5 — licenses/protobufjs.txt
+• guid-typescript 1.0.9 (nicolas) — metadane npm wskazują ISC.
+  licenses/guid.txt to wzorzec SPDX ISC. Brak oryginalnego tekstu
+  i potwierdzonego podpisu w pakiecie.
+• @protobufjs/aspromise 1.1.2 — licenses/aspromise.txt
+• @protobufjs/base64 1.1.2 — licenses/base64.txt
+• @protobufjs/eventemitter 1.1.0 — licenses/eventemitter.txt
+• @protobufjs/float 1.0.2 — licenses/float.txt
+• @protobufjs/inquire 1.1.0 — licenses/inquire.txt
+• @protobufjs/pool 1.1.0 — licenses/pool.txt
+• @protobufjs/utf8 1.1.0 — licenses/utf8.txt
+
+Lokalny package-lock.json pomija inquire i wskazuje m.in. nowsze long
+i protobufjs. Wersje z kompilacji są przypisaniem na podstawie źródeł.
+Nie potwierdzono każdej wersji z bajtów, zakresu kodu zachowanego przez
+Vite ani pełnego składu natywnego obu WASM. Zbiorcze noty Microsoftu
+nie rozstrzygają, które składniki trafiły do konkretnego wariantu.
+Wykaz wymaga weryfikacji przed publikacją.
+
 Wilga Reader is an integration prototype for lion-ai/wilga.
 
 The Wilga code, models and language front-end are provided by the upstream project under Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0). See https://huggingface.co/lion-ai/wilga and https://creativecommons.org/licenses/by-nc/4.0/.
